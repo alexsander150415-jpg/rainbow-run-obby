@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#c9edff" />
+  <title>Rainbow Run · Obby Parkour</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js" crossorigin />
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <main id="game" aria-label="Rainbow Run three dimensional parkour game"></main>
+  <div class="grain" aria-hidden="true"></div>
+  <div id="loading"><div class="loading-card"><div class="confetti-burst" id="confettiBurst" aria-hidden="true"></div><div class="loading-brand"><div class="loading-logo">🌈</div><h1>Rainbow Run</h1></div><strong id="loadingMessage">A rainbow surprise is on its way...</strong><div class="loading-timer"><span>Very serious loading</span><strong id="loadingCountdown">00:05</strong></div><button id="skipLoading" type="button">Skip the five-second intro</button><small>Three.js loads once · your browser can cache it</small><div id="error"></div></div></div>
+  <div id="crosshair" aria-hidden="true">·</div>
+  <div class="hud">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark">🌈</div><div><div class="brand-title">Rainbow Run</div><div class="brand-sub">Obby parkour</div></div></div>
+      <div class="actions">
+        <div class="pill stage-pill"><span>🏁</span><span id="stageCounter">Stage 1 / 100</span></div>
+        <div class="pill time-pill" title="Automatically changes between day and night every 3 minutes" aria-live="polite"><span id="timeEmoji">☀️</span><span id="timeLabel">Day</span><small id="timeCountdown">03:00</small></div>
+        <button class="pill camera-action" id="cameraToggle" title="Switch camera · press C"><span>🎥</span><span id="cameraLabel">3RD</span></button>
+        <button class="pill bag-button" id="bagButton"><span class="bag-icon">🎒</span><span class="bag-label">My bag</span><span class="bag-count" id="bagCount">0</span></button>
+        <button class="pill icon-button" id="awardsButton" title="Awards" aria-label="Awards">🏆</button>
+        <button class="pill icon-button" id="questsButton" title="Quests" aria-label="Quests">📜</button>
+        <div class="pill coin-pill"><span>🪙</span><strong id="coinCount">0</strong></div>
+        <button class="pill icon-button" id="shopButton" title="Upgrade shop" aria-label="Upgrade shop">🛒</button>
+        <div class="pill music-control" title="Background music volume"><button id="musicToggle" aria-label="Play background music">♪</button><input id="volumeSlider" type="range" min="0" max="100" value="28" aria-label="Music volume"></div>
+        <button class="pill icon-button" id="menuButton" title="Run menu" aria-label="Run menu">☰</button>
+      </div>
+    </header>
+    <div class="progress"><div class="progress-head"><span>Rainbow trail</span><span id="progressText">0%</span></div><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div></div>
+    <button class="level-card" id="levelCard" title="Choose an unlocked level">
+      <span class="eyebrow" id="levelEyebrow">Level 01</span><strong class="level-name" id="levelName">Cloudtop Dash</strong><span class="level-desc" id="levelDesc">Hop across the soft skies</span><span class="level-dots" id="levelDots"></span><span class="runner-tag">✦ PIP · RAINBOW EXPLORER</span>
+    </button>
+    <div class="hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move <i>·</i> <kbd>SPACE</kbd> jump <i>·</i> <kbd>C</kbd> camera view <i>·</i> <kbd>E</kbd> use item <i>·</i> <kbd>F</kbd> talk</div>
+    <div class="corner-note">JUMP · LAND · COLLECT</div>
+  </div>
+  <div class="touch" aria-label="Touch controls">
+    <div class="touch-pad"><button class="touch-btn touch-up" data-key="w">▲</button><button class="touch-btn touch-left" data-key="a">◀</button><button class="touch-btn touch-down" data-key="s">▼</button><button class="touch-btn touch-right" data-key="d">▶</button></div>
+    <button class="jump-btn" id="jumpButton">JUMP ✦</button>
+  </div>
+  <button class="use-item" id="useItemButton" aria-label="Use equipped item"><span id="useItemIcon">✨</span><span id="useItemText">Use item</span><kbd>E</kbd></button>
+
+  <section class="modal-wrap" id="bagModal"><div class="modal"><div class="modal-top"><div class="modal-icon">🎒</div><button class="close" data-close>×</button></div><h2>Your treasure bag</h2><p class="modal-copy">Equip a keepsake to hold it, then use its power during a run.</p><div class="item-grid" id="itemGrid"></div><div class="modal-footer">Use an equipped item with E, or tap the Use button on screen.</div></div></section>
+  <section class="modal-wrap" id="awardsModal"><div class="modal"><div class="modal-top"><div class="modal-icon">🏆</div><button class="close" data-close>×</button></div><h2>Awards</h2><p class="modal-copy">Milestones you have earned on your rainbow-running journey.</p><div class="item-grid" id="awardGrid"></div><div class="modal-footer" id="awardSummary"></div></div></section>
+  <section class="modal-wrap" id="questsModal"><div class="modal"><div class="modal-top"><div class="modal-icon">📜</div><button class="close" data-close>×</button></div><h2>Quests</h2><p class="modal-copy">Complete little goals as you explore. Coin rewards are added automatically.</p><div class="quest-list" id="questList"></div><div class="modal-footer" id="questSummary"></div></div></section>
+  <section class="modal-wrap" id="menuModal"><div class="modal"><div class="modal-top"><div class="modal-icon">✨</div><button class="close" data-close>×</button></div><h2>Run menu</h2><p class="modal-copy">Your progress, quests, and prestige at a glance.</p><div class="avatar-picker"><div class="avatar-label">Choose your runner</div><div class="avatar-options"><button class="avatar-option" id="boyChoice"><span>🧢</span>Boy</button><button class="avatar-option" id="girlChoice"><span>🌸</span>Girl</button></div></div><div class="menu-stats"><div class="menu-stat"><strong id="menuRebirths">0</strong><span>Rebirths</span></div><div class="menu-stat"><strong id="menuStars">0</strong><span>Stars</span></div><div class="menu-stat"><strong id="menuCoins">0</strong><span>Coins</span></div></div><button class="secondary menu-action" id="menuShopButton">🛒 Visit Upgrade Shop</button><button class="secondary menu-action" id="rebirthButton" disabled>🌟 Rebirth · collect all treasures first</button><button class="secondary menu-action" id="bonusButton" disabled>🏆 Reward plaza · complete level 100</button><button class="secondary menu-action" id="portalButton">✨ Secret portal</button><button class="secondary menu-action" id="restartButton">↻ Restart everything</button><div class="modal-footer">Rebirth resets your stage unlocks and bag, while keeping awards, quests, upgrades, and coins. Restart everything clears all saved game progress.</div></div></section>
+  <section class="modal-wrap" id="shopModal"><div class="modal"><div class="modal-top"><div class="modal-icon">🛒</div><button class="close" data-close>×</button></div><h2>Upgrade shop</h2><p class="modal-copy">Spend coins on permanent boosts. Upgrades stay with you through rebirths.</p><div class="shop-balance">🪙 <strong id="shopBalance">0</strong> coins</div><div class="upgrade-list" id="upgradeList"></div><div class="modal-footer">Speed upgrades make every step faster. Jump upgrades increase your jump height.</div></div></section>
+  <section class="modal-wrap" id="levelsModal"><div class="modal"><div class="modal-top"><div class="modal-icon">🗺️</div><button class="close" data-close>×</button></div><h2>Choose a level</h2><p class="modal-copy">Clear a stage to unlock the next stretch of the rainbow.</p><div class="level-list" id="levelList"></div></div></section>
+  <section class="modal-wrap" id="winModal"><div class="modal success-modal"><div class="modal-top"><div class="win-sparkle" id="winEmoji">⭐</div></div><h2 id="winTitle">Level clear!</h2><p class="modal-copy" id="winCopy">You made it across the clouds!</p><div class="reward-chip"><span id="rewardEmoji">☁️</span><span id="rewardName">Cloud Puff</span></div><div class="success-actions"><button class="secondary" id="winBag">View bag</button><button class="primary" id="nextButton">Next level →</button></div></div></section>
+  <section class="modal-wrap" id="confirmModal"><div class="modal"><div class="modal-top"><div class="modal-icon" id="confirmIcon">⚠️</div><button class="close" data-close>×</button></div><h2 id="confirmTitle">Are you sure?</h2><p class="modal-copy" id="confirmCopy"></p><div class="success-actions"><button class="secondary" data-close>Go back</button><button class="primary" id="confirmAction">Continue</button></div></div></section>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="course-cue" id="courseCue" aria-hidden="true" hidden>
+    <span class="course-cue-icon">!</span>
+    <span><strong id="courseCueName"></strong><small id="courseCueTip"></small></span>
+  </div>
+  <div class="bot-chat" id="botChat" role="status" aria-live="polite"><strong id="botChatName">Skye</strong><span id="botChatLine">Hello!</span></div>
+  <button class="talk-button" id="talkButton" type="button">Talk to guide <kbd>F</kbd></button>
+  <section class="modal-wrap" id="portalModal"><div class="modal portal-modal" role="dialog" aria-modal="true" aria-labelledby="portalTitle"><div class="modal-top"><div class="modal-icon">✨</div><button class="close" data-close aria-label="Close portal">×</button></div><h2 id="portalTitle">Secret portal</h2><p class="modal-copy" id="portalHint">Enter the six-digit code to open a portal to level 100.</p><form id="portalForm" autocomplete="off"><label class="portal-label" for="portalCode">Portal code</label><input id="portalCode" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" aria-describedby="portalHint portalMessage"><div class="portal-keypad" aria-label="Number keypad"><button type="button" data-portal-digit="1">1</button><button type="button" data-portal-digit="2">2</button><button type="button" data-portal-digit="3">3</button><button type="button" data-portal-digit="4">4</button><button type="button" data-portal-digit="5">5</button><button type="button" data-portal-digit="6">6</button><button type="button" data-portal-digit="7">7</button><button type="button" data-portal-digit="8">8</button><button type="button" data-portal-digit="9">9</button><button type="button" data-portal-clear>Clear</button><button type="button" data-portal-digit="0">0</button><button type="button" data-portal-back aria-label="Delete last digit">⌫</button></div><p id="portalMessage" class="portal-message" role="status" aria-live="polite"></p><button type="submit" class="primary portal-submit">Open portal</button></form></div></section>
+  <div class="plaza-celebration" id="plazaCelebration" role="status" aria-live="polite"><span aria-hidden="true">✦</span><div><strong id="plazaCelebrationTitle">Vault collected</strong><small id="plazaCelebrationReward"></small></div></div>
+  <aside class="plaza-panel" id="plazaPanel" aria-label="Reward plaza guide">
+    <details id="plazaDetails" open>
+      <summary><span class="plaza-panel-icon" aria-hidden="true">🏆</span><span class="plaza-panel-heading"><small>CHAMPIONS' PLAZA</small><strong>Vault guide</strong></span><span class="plaza-count" id="plazaCount">0 / 4</span></summary>
+      <div class="plaza-panel-body">
+        <p>Choose an open vault to mark it in the plaza. Walk into its glowing ring to collect.</p>
+        <div class="plaza-vault-list" id="plazaVaultList"></div>
+        <div class="plaza-navigation" id="plazaNavigation"><span id="plazaArrow" aria-hidden="true">↑</span><span id="plazaDirection">Follow the marker</span></div>
+      </div>
+    </details>
+  </aside>
+  <button class="plaza-exit" id="plazaExit" type="button">🗺️ Choose a level</button>
+</body>
+</html>
